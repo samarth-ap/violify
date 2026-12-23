@@ -9,6 +9,12 @@ Violify helps you practice Carnatic violin. You give it a recording of your teac
 
 Built with React, TypeScript, Firebase and Python (librosa for the audio).
 
+## Why I made this
+
+When I was first learning Carnatic violin, it was hard to spot my own mistakes when my teacher wasn't watching. There's a quote I love: "Practice doesn't make perfect. Perfect practice makes perfect." I want to help Carnatic violin students around the world get more out of their practice and become better players.
+
+## What it looks like
+
 ![Two pitch curves over time, with the stretch where the student plays sharp shaded red](docs/pitch-errors.png)
 
 Here's a test on 15 seconds of a recording. The "student" is a copy of it with about a second and a half bent sharp by 60 cents. It caught that part and left the rest alone:
