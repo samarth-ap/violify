@@ -5,15 +5,13 @@
   </picture>
 </p>
 
-**Violify is a practice coach for Carnatic violin.** Give it a teacher's recording and your own, and it tells you which swaras you played sharp or flat, when, and by how much.
+Violify helps you practice Carnatic violin. You give it a recording of your teacher and a recording of yourself playing the same thing, and it shows you where you went sharp or flat and by how much.
 
-`React` `TypeScript` `Vite` `Firebase` `Python` `librosa`
-
-## What it finds
+Built with React, TypeScript, Firebase and Python (librosa for the audio).
 
 ![Two pitch curves over time, with the stretch where the student plays sharp shaded red](docs/pitch-errors.png)
 
-As a check, 15 seconds of the sample recording were copied and the stretch from 8.6 s to 10.1 s was bent sharp by 60 cents. The detector flagged that stretch and nothing else:
+Here's a test on 15 seconds of a recording. The "student" is a copy of it with about a second and a half bent sharp by 60 cents. It caught that part and left the rest alone:
 
 ```
   8.7s –   9.2s  │  ↑ SHARP  │  +73 cents  │  swara: G3
@@ -22,33 +20,30 @@ As a check, 15 seconds of the sample recording were copied and the stretch from 
   9.9s –  10.1s  │  ↑ SHARP  │  +60 cents  │  swara: M1
 ```
 
-## How the comparison works
+## How it works
 
-1. **Track the pitch.** `librosa.pyin` extracts the fundamental frequency of both recordings, from G3 to E6.
-2. **Line them up.** Nobody plays at exactly their teacher's speed, so dynamic time warping on constant-Q features matches each moment of one recording to the other.
-3. **Measure the gap.** The difference is taken in cents. Anything more than 30 cents off for at least 100 ms counts as a mistake.
-4. **Name the swara.** Frequencies map to the twelve swarasthanas relative to Sa, currently fixed at E4.
+First it tracks the pitch of both recordings with `librosa.pyin`. You're never going to play at exactly the same speed as your teacher, so it then uses dynamic time warping to match up the two recordings before comparing them.
+
+After that it's just measuring the difference in cents. If you're more than 30 cents off for at least a tenth of a second, it counts as a mistake and tells you which swara it was. Right now it assumes Sa is E4.
 
 ## The app
 
 ![The practice screen, with line repetitions and a live swara detector](docs/practice.png)
 
-- **Live swara detector.** Listens through your microphone, right in the browser, and names what you are playing.
-- **Practice tools.** A repetition counter, a metronome and a shruti drone.
-- **Lessons.** A library of lessons to practise from.
+There's a live swara detector that listens through your mic and shows what you're playing. The app also has a repetition counter, a metronome, a shruti drone and a lesson library.
 
-## Run it
+## Running it
 
-The app, at `http://localhost:3000`:
+For the app:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Choose **Continue as Guest** to look around without an account. To use your own Firebase project, follow [FIRESTORE_SETUP.md](FIRESTORE_SETUP.md).
+Then open `http://localhost:3000` and hit **Continue as Guest** if you don't want to make an account. If you want to use your own Firebase project, the steps are in [FIRESTORE_SETUP.md](FIRESTORE_SETUP.md).
 
-The analysis scripts:
+For the pitch comparison:
 
 ```bash
 cd dsp
@@ -56,7 +51,7 @@ pip install -r requirements.txt fastdtw
 python scripts/06_pitch_errors.py /path/to/teacher.wav /path/to/student.wav
 ```
 
-This prints the report and saves a plot and a CSV under `dsp/outputs/`.
+It prints the mistakes and saves a plot and a CSV in `dsp/outputs/`. There are a few other scripts in there too:
 
 | Script | What it does |
 |---|---|
@@ -66,9 +61,8 @@ This prints the report and saves a plot and a CSV under `dsp/outputs/`.
 | `07_onset_errors.py` | Reports early and late notes |
 | `live_swara_detector.py` | Names swaras from the microphone in a terminal |
 
-## What's unfinished
+## Still working on
 
-- The Coach screen shows sample results. Connecting it to the Python analysis is the next big step.
-- The accuracy meters during a practice session are placeholders too.
-- Timing detection pairs notes by order, so one missed note throws off the ones after it.
-- Sa is fixed at E4. It should follow the player's own tuning.
+- Hooking the Coach screen up to the Python code. It only shows sample results right now, and so do the accuracy meters in a practice session.
+- Timing mistakes. If you miss one note, every note after it gets matched to the wrong one.
+- Letting you set your own Sa instead of always using E4.
